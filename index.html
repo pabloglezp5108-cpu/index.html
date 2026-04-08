@@ -1,0 +1,776 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue50: #E6F1FB; --blue200: #85B7EB; --blue600: #185FA5; --blue800: #0C447C; --blue900: #042C53;
+    --teal50: #E1F5EE; --teal200: #5DCAA5; --teal600: #0F6E56; --teal800: #085041;
+    --amber50: #FAEEDA; --amber400: #BA7517; --amber800: #633806;
+    --gray50: #F1EFE8; --gray200: #B4B2A9; --gray600: #5F5E5A; --gray900: #2C2C2A;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', var(--font-sans), sans-serif;
+  }
+
+  .ova-wrap {
+    font-family: var(--sans);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    min-height: 560px;
+    position: relative;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+
+  .slide {
+    display: none;
+    min-height: 560px;
+    flex-direction: column;
+    animation: fadeIn 0.35s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* NAV BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.04em; }
+  .dot-nav { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-border-tertiary); cursor: pointer; transition: background 0.2s, transform 0.2s; border: none; padding: 0; }
+  .dot.on { background: var(--blue600); transform: scale(1.3); }
+  .slide-counter { font-size: 12px; color: var(--color-text-secondary); }
+
+  /* CONTENT AREA */
+  .slide-body { flex: 1; padding: 32px 36px 20px; display: flex; flex-direction: column; }
+  .slide-body.two-col { flex-direction: row; gap: 32px; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  /* TYPOGRAPHY */
+  .slide-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--color-text-secondary); text-transform: uppercase; margin-bottom: 4px; }
+  .slide-h { font-family: var(--serif); font-size: 30px; line-height: 1.2; color: var(--color-text-primary); margin-bottom: 8px; }
+  .slide-h2 { font-family: var(--serif); font-size: 22px; line-height: 1.25; color: var(--color-text-primary); margin-bottom: 6px; }
+  .body-text { font-size: 14px; line-height: 1.7; color: var(--color-text-secondary); }
+  .body-text strong { color: var(--color-text-primary); font-weight: 500; }
+  .quote-block {
+    border-left: 3px solid var(--blue600);
+    padding: 12px 16px;
+    background: var(--blue50);
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    font-size: 14px; font-style: italic; line-height: 1.6;
+    color: var(--blue800);
+  }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+  .card {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .card:hover { border-color: var(--color-border-secondary); background: var(--color-background-primary); }
+  .card.selected { border-color: var(--blue600); background: var(--blue50); }
+  .card-icon { font-size: 20px; margin-bottom: 8px; }
+  .card-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
+  .card-sub { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+
+  /* FUNCTION TYPES */
+  .fn-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .fn-tab {
+    padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    cursor: pointer; transition: all 0.2s; color: var(--color-text-secondary);
+  }
+  .fn-tab.active { background: var(--blue600); color: #fff; border-color: var(--blue600); }
+  .fn-panel { display: none; animation: fadeIn 0.25s ease; }
+  .fn-panel.active { display: block; }
+  .fn-formula {
+    font-size: 20px; font-family: var(--serif); font-style: italic;
+    color: var(--blue800); background: var(--blue50);
+    padding: 10px 18px; border-radius: var(--border-radius-md);
+    display: inline-block; margin: 8px 0 12px;
+  }
+
+  /* GRAPH CANVAS */
+  .graph-wrap {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    overflow: hidden;
+    height: 180px;
+  }
+
+  /* STEPS */
+  .step-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .step-item { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue600); color: #fff;
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; padding-top: 2px; }
+  .step-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+  /* ACTIVITY */
+  .activity-box {
+    background: var(--teal50);
+    border: 0.5px solid var(--teal200);
+    border-radius: var(--border-radius-md);
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .activity-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--teal600); text-transform: uppercase; margin-bottom: 6px; }
+  .activity-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  /* QUIZ */
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .quiz-opt {
+    padding: 10px 14px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    font-size: 13px; cursor: pointer;
+    transition: all 0.2s; color: var(--color-text-primary);
+    text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--color-border-secondary); }
+  .quiz-opt.correct { background: var(--teal50); border-color: var(--teal200); color: var(--teal600); }
+  .quiz-opt.wrong { background: #FCEBEB; border-color: #F09595; color: #A32D2D; }
+  .quiz-feedback { font-size: 13px; margin-top: 10px; padding: 10px 14px; border-radius: var(--border-radius-md); display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: var(--teal50); color: var(--teal600); }
+  .quiz-feedback.no { background: #FCEBEB; color: #A32D2D; }
+
+  /* REFS */
+  .ref-item { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .ref-item:last-child { border-bottom: none; }
+  .ref-item a { color: var(--blue600); text-decoration: none; }
+
+  /* FOOTER NAV */
+  .slide-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 24px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    padding: 7px 18px; font-size: 13px; font-weight: 500;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    cursor: pointer; color: var(--color-text-primary);
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--color-background-secondary); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-btn.primary { background: var(--blue600); color: #fff; border-color: var(--blue600); }
+  .nav-btn.primary:hover { background: var(--blue800); }
+
+  /* COVER */
+  .cover-accent {
+    width: 100%; height: 6px;
+    background: linear-gradient(90deg, var(--blue600) 0%, var(--teal200) 60%, var(--amber400) 100%);
+  }
+  .cover-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 44px; }
+  .cover-tag {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--blue600);
+    background: var(--blue50); border-radius: 20px; padding: 4px 12px;
+    margin-bottom: 18px; width: fit-content;
+  }
+  .cover-h { font-family: var(--serif); font-size: 38px; line-height: 1.15; color: var(--color-text-primary); margin-bottom: 10px; }
+  .cover-sub { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; max-width: 460px; margin-bottom: 28px; }
+  .cover-meta { display: flex; gap: 20px; flex-wrap: wrap; }
+  .meta-item { font-size: 12px; color: var(--color-text-secondary); }
+  .meta-item strong { color: var(--color-text-primary); font-weight: 500; }
+  .cover-grid {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 220px;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; overflow: hidden;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { height: 2px; background: var(--color-border-tertiary); }
+  .progress-bar { height: 100%; background: var(--blue600); transition: width 0.3s ease; }
+
+  /* CONCLUSION BANNER */
+  .conclusion-banner {
+    background: var(--blue50); border-radius: var(--border-radius-md);
+    padding: 16px 20px; border-left: 3px solid var(--blue600);
+    font-size: 14px; font-style: italic; color: var(--blue800); line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  /* INDEX TABLE */
+  .index-row { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 0.5px solid var(--color-border-tertiary); cursor: pointer; }
+  .index-row:hover .index-title { color: var(--blue600); }
+  .index-num { width: 24px; height: 24px; border-radius: 50%; border: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--color-text-secondary); flex-shrink: 0; }
+  .index-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); transition: color 0.15s; }
+  .index-chip { font-size: 11px; color: var(--color-text-secondary); margin-left: auto; background: var(--color-background-secondary); border-radius: 10px; padding: 2px 8px; }
+</style>
+
+<h2 class="sr-only">OVA interactivo: Funciones Matemáticas — Guion instruccional, Bloque 1, Bachillerato</h2>
+
+<div class="ova-wrap" id="ova">
+  <div class="cover-accent"></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progress" style="width:10%"></div></div>
+  <div class="topbar">
+    <span class="topbar-title">OVA · Funciones Matemáticas · Bachillerato</span>
+    <div class="dot-nav" id="dots"></div>
+    <span class="slide-counter" id="counter">1 / 10</span>
+  </div>
+
+  <!-- SLIDE 1: PORTADA -->
+  <div class="slide active" id="s1">
+    <div class="cover-body" style="position:relative;">
+      <span class="cover-tag">Bloque 1 · Primer semestre</span>
+      <div class="cover-h">Funciones<br>Matemáticas</div>
+      <div class="cover-sub">Una videolección interactiva para explorar, graficar e interpretar funciones usando Desmos y GeoGebra.</div>
+      <div class="cover-meta">
+        <div class="meta-item"><strong>Autor:</strong> González Palafox Pablo Antonio</div>
+        <div class="meta-item"><strong>Curso:</strong> Matemáticas — Bachillerato</div>
+        <div class="meta-item"><strong>Duración:</strong> 45–60 min</div>
+        <div class="meta-item"><strong>Plataforma:</strong> Google Classroom</div>
+      </div>
+      <svg class="cover-grid" viewBox="0 0 200 300" fill="none" aria-hidden="true" style="opacity:0.12;">
+        <line x1="0" y1="150" x2="200" y2="150" stroke="#185FA5" stroke-width="1"/>
+        <line x1="100" y1="0" x2="100" y2="300" stroke="#185FA5" stroke-width="1"/>
+        <path d="M0,220 Q50,180 100,150 T200,80" stroke="#185FA5" stroke-width="1.5" fill="none"/>
+        <path d="M0,260 Q100,100 200,40" stroke="#0F6E56" stroke-width="1.2" fill="none"/>
+        <path d="M10,290 Q100,260 100,150 Q100,40 190,10" stroke="#BA7517" stroke-width="1.2" fill="none"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: ÍNDICE / NAVEGACIÓN -->
+  <div class="slide" id="s2">
+    <div class="slide-body">
+      <div class="slide-label">Contenido</div>
+      <div class="slide-h" style="font-size:24px;margin-bottom:18px;">¿Qué vas a aprender?</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:14px;">Este módulo está organizado en 4 temas. Puedes navegar con los botones de abajo o hacer clic en cualquier tema para ir directo.</div>
+      <div id="index-list">
+        <div class="index-row" onclick="goTo(3)"><div class="index-num">1</div><div class="index-title">¿Qué es una función?</div><span class="index-chip">~10 min</span></div>
+        <div class="index-row" onclick="goTo(4)"><div class="index-num">2</div><div class="index-title">Tipos de funciones</div><span class="index-chip">~20 min</span></div>
+        <div class="index-row" onclick="goTo(5)"><div class="index-num">3</div><div class="index-title">Representación gráfica con Desmos</div><span class="index-chip">~12 min</span></div>
+        <div class="index-row" onclick="goTo(6)"><div class="index-num">4</div><div class="index-title">Funciones en contexto real</div><span class="index-chip">~10 min + tarea</span></div>
+      </div>
+      <div class="activity-box" style="margin-top:14px;">
+        <div class="activity-label">Instrucciones de navegación</div>
+        <div class="activity-text">Usa los botones <strong>Anterior</strong> y <strong>Siguiente</strong> para avanzar diapositiva por diapositiva, o los puntos del menú superior para saltar a cualquier sección. Cada tema incluye una actividad interactiva.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: INTRODUCCIÓN -->
+  <div class="slide" id="s3">
+    <div class="slide-body">
+      <div class="slide-label">Introducción</div>
+      <div class="slide-h" style="font-size:24px;">Bienvenida al módulo</div>
+      <div class="quote-block" style="margin-bottom:16px;">
+        "¡Bienvenidos y bienvenidas! Si en el pasado las matemáticas te han parecido complicadas o poco claras en su aplicación, este módulo está diseñado exactamente para ti. Exploraremos las funciones de forma gráfica e interactiva, conectándolas con el mundo real."
+        <div style="margin-top:8px;font-size:12px;font-style:normal;color:var(--blue600);font-weight:500;">— Pablo González, autor del módulo</div>
+      </div>
+      <div class="slide-h2" style="margin-top:4px;">¿Por qué estudiar funciones?</div>
+      <div class="body-text" style="margin-bottom:12px;">Las funciones matemáticas están presentes en prácticamente todas las áreas del conocimiento. <strong>Cuando un médico analiza la evolución de la temperatura de un paciente</strong>, cuando un economista estudia cómo varía el precio según la oferta, o cuando un ingeniero calcula una trayectoria — todos trabajan con funciones.</div>
+      <div class="card-grid">
+        <div class="card" style="cursor:default;">
+          <div class="card-icon">🩺</div>
+          <div class="card-title">Medicina</div>
+          <div class="card-sub">Temperatura de un paciente en el tiempo</div>
+        </div>
+        <div class="card" style="cursor:default;">
+          <div class="card-icon">📈</div>
+          <div class="card-title">Economía</div>
+          <div class="card-sub">Precio de un producto según la oferta</div>
+        </div>
+        <div class="card" style="cursor:default;">
+          <div class="card-icon">🏗️</div>
+          <div class="card-title">Ingeniería</div>
+          <div class="card-sub">Trayectoria y resistencia de materiales</div>
+        </div>
+        <div class="card" style="cursor:default;">
+          <div class="card-icon">🌱</div>
+          <div class="card-title">Biología</div>
+          <div class="card-sub">Crecimiento de poblaciones</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: TEMA 1 — QUÉ ES UNA FUNCIÓN -->
+  <div class="slide" id="s4">
+    <div class="slide-body two-col">
+      <div class="col">
+        <div class="slide-label">Tema 1 · ~10 min</div>
+        <div class="slide-h2">¿Qué es una función?</div>
+        <div class="body-text">Una función <em>f</em> es una regla que asigna a cada elemento <em>x</em> de un conjunto llamado <strong>dominio</strong> exactamente un elemento, llamado <em>f(x)</em>, en un conjunto llamado <strong>rango</strong>.</div>
+        <div class="fn-formula">f : x ↦ f(x)</div>
+        <div class="body-text" style="margin-top:4px;"><strong>Prueba de la línea vertical:</strong> si cualquier línea vertical intersecta la gráfica en más de un punto, la relación <em>no</em> es una función. Un solo valor de salida por cada valor de entrada.</div>
+        <div class="activity-box">
+          <div class="activity-label">Actividad 1 — Opción múltiple</div>
+          <div class="activity-text">¿Cuál de las siguientes describe mejor el concepto de dominio de una función?</div>
+          <div class="quiz-options" id="q1">
+            <button class="quiz-opt" onclick="answer(this,'q1',false,'fb1')">El conjunto de valores que produce la función</button>
+            <button class="quiz-opt" onclick="answer(this,'q1',true,'fb1')">El conjunto de valores de entrada permitidos</button>
+            <button class="quiz-opt" onclick="answer(this,'q1',false,'fb1')">La fórmula algebraica de la función</button>
+          </div>
+          <div class="quiz-feedback" id="fb1"></div>
+        </div>
+      </div>
+      <div class="col" style="justify-content:center;">
+        <canvas id="cvFunc" width="240" height="260" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);display:block;"></canvas>
+        <div style="font-size:11px;color:var(--color-text-secondary);text-align:center;margin-top:6px;">Representación: dominio → rango</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: TEMA 2 — TIPOS DE FUNCIONES -->
+  <div class="slide" id="s5">
+    <div class="slide-body">
+      <div class="slide-label">Tema 2 · ~20 min</div>
+      <div class="slide-h2" style="margin-bottom:12px;">Tipos de funciones</div>
+      <div class="fn-tabs">
+        <button class="fn-tab active" onclick="switchFn('lineal',this)">Lineal</button>
+        <button class="fn-tab" onclick="switchFn('cuad',this)">Cuadrática</button>
+        <button class="fn-tab" onclick="switchFn('exp',this)">Exponencial</button>
+        <button class="fn-tab" onclick="switchFn('log',this)">Logarítmica</button>
+      </div>
+
+      <div class="fn-panel active" id="fn-lineal">
+        <div style="display:flex;gap:20px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="fn-formula">f(x) = mx + b</div>
+            <div class="body-text">Representa una relación con proporción constante. Su gráfica es una <strong>línea recta</strong>. <em>m</em> es la pendiente (ritmo de cambio) y <em>b</em> la ordenada al origen.</div>
+            <div style="margin-top:10px;padding:10px;background:var(--amber50);border-radius:var(--border-radius-md);font-size:13px;color:var(--amber800);">📱 <strong>Ejemplo real:</strong> El costo de un plan de telefonía con renta fija + cargo por minuto adicional.</div>
+          </div>
+          <div class="graph-wrap" style="width:180px;flex-shrink:0;"><canvas id="g-lineal" width="180" height="180"></canvas></div>
+        </div>
+      </div>
+
+      <div class="fn-panel" id="fn-cuad">
+        <div style="display:flex;gap:20px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="fn-formula">f(x) = ax² + bx + c</div>
+            <div class="body-text">Su gráfica es una <strong>parábola</strong>. Si <em>a&gt;0</em> abre hacia arriba; si <em>a&lt;0</em>, hacia abajo. El vértice es el valor máximo o mínimo.</div>
+            <div style="margin-top:10px;padding:10px;background:var(--amber50);border-radius:var(--border-radius-md);font-size:13px;color:var(--amber800);">⚽ <strong>Ejemplo real:</strong> La trayectoria de un objeto lanzado verticalmente al aire.</div>
+          </div>
+          <div class="graph-wrap" style="width:180px;flex-shrink:0;"><canvas id="g-cuad" width="180" height="180"></canvas></div>
+        </div>
+      </div>
+
+      <div class="fn-panel" id="fn-exp">
+        <div style="display:flex;gap:20px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="fn-formula">f(x) = aˣ</div>
+            <div class="body-text">Modela el <strong>crecimiento o decaimiento</strong> a una tasa proporcional al valor actual. Su gráfica nunca toca el eje horizontal (asíntota).</div>
+            <div style="margin-top:10px;padding:10px;background:var(--amber50);border-radius:var(--border-radius-md);font-size:13px;color:var(--amber800);">🦠 <strong>Ejemplo real:</strong> Propagar un rumor: uno le cuenta a tres, ellos a nueve... y así, exponencialmente.</div>
+          </div>
+          <div class="graph-wrap" style="width:180px;flex-shrink:0;"><canvas id="g-exp" width="180" height="180"></canvas></div>
+        </div>
+      </div>
+
+      <div class="fn-panel" id="fn-log">
+        <div style="display:flex;gap:20px;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="fn-formula">f(x) = log<sub style="font-style:normal;font-size:14px;">a</sub>(x)</div>
+            <div class="body-text">Función <strong>inversa de la exponencial</strong>. Crece muy lentamente y solo está definida para valores positivos de <em>x</em>.</div>
+            <div style="margin-top:10px;padding:10px;background:var(--amber50);border-radius:var(--border-radius-md);font-size:13px;color:var(--amber800);">🌋 <strong>Ejemplo real:</strong> La escala Richter de sismos y la escala de decibelios usan logaritmos.</div>
+          </div>
+          <div class="graph-wrap" style="width:180px;flex-shrink:0;"><canvas id="g-log" width="180" height="180"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: TEMA 3 — DESMOS -->
+  <div class="slide" id="s6">
+    <div class="slide-body two-col">
+      <div class="col">
+        <div class="slide-label">Tema 3 · ~12 min</div>
+        <div class="slide-h2">Representación gráfica con Desmos</div>
+        <div class="body-text" style="margin-bottom:12px;">Desmos es una calculadora gráfica gratuita en línea. Sigue estos pasos para explorar cualquier función de forma visual e interactiva:</div>
+        <div class="step-list">
+          <div class="step-item"><div class="step-num">1</div><div class="step-text">Accede a <strong>desmos.com/calculator</strong> desde tu navegador o app móvil.</div></div>
+          <div class="step-item"><div class="step-num">2</div><div class="step-text">Escribe la expresión de una función y observa cómo aparece su gráfica automáticamente.</div></div>
+          <div class="step-item"><div class="step-num">3</div><div class="step-text">Agrega <strong>deslizadores</strong> para los parámetros (m, a, b) y modifícalos en tiempo real.</div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-text">Añade puntos de intersección y etiqueta coordenadas relevantes.</div></div>
+          <div class="step-item"><div class="step-num">5</div><div class="step-text">Comparte tu gráfica con <strong>enlace directo</strong> y entrégala en Google Classroom.</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px;flex:1;">
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;letter-spacing:0.06em;text-transform:uppercase;">Simulador de parámetros</div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:12px;color:var(--color-text-secondary);">Pendiente m = <span id="m-val">1</span></label>
+            <input type="range" min="-3" max="3" step="0.5" value="1" id="m-slider" style="width:100%;margin-top:4px;" oninput="updateDemo()">
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:12px;color:var(--color-text-secondary);">Ordenada b = <span id="b-val">0</span></label>
+            <input type="range" min="-4" max="4" step="1" value="0" id="b-slider" style="width:100%;margin-top:4px;" oninput="updateDemo()">
+          </div>
+          <canvas id="demo-canvas" width="260" height="180" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);display:block;background:var(--color-background-primary);"></canvas>
+          <div style="font-size:11px;color:var(--color-text-secondary);text-align:center;margin-top:6px;" id="fn-label">f(x) = 1·x + 0</div>
+        </div>
+        <div class="activity-box">
+          <div class="activity-label">Actividad 3 — Práctica guiada</div>
+          <div class="activity-text">Abre Desmos en otra pestaña, reproduce las 4 gráficas del Tema 2 con deslizadores. Comparte tu gráfica favorita con una breve explicación de lo que observaste.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: TEMA 4 — CONTEXTO REAL -->
+  <div class="slide" id="s7">
+    <div class="slide-body">
+      <div class="slide-label">Tema 4 · ~10 min + tarea</div>
+      <div class="slide-h2" style="margin-bottom:4px;">Funciones en contexto real</div>
+      <div class="body-text" style="margin-bottom:14px;">Elige <strong>una</strong> de las siguientes situaciones para modelar y graficar con Desmos o GeoGebra:</div>
+      <div class="card-grid" id="situation-cards">
+        <div class="card" onclick="selectSit(this,'lineal')">
+          <div class="card-icon">📱</div>
+          <div class="card-title">Streaming (función lineal)</div>
+          <div class="card-sub">Tarifa fija + costo por pantalla adicional. f(x) = mx + b</div>
+        </div>
+        <div class="card" onclick="selectSit(this,'cuad')">
+          <div class="card-icon">⚽</div>
+          <div class="card-title">Pelota en el aire (cuadrática)</div>
+          <div class="card-sub">Altura de un objeto lanzado verticalmente. f(x) = –4.9x² + v₀x + h₀</div>
+        </div>
+        <div class="card" onclick="selectSit(this,'exp')">
+          <div class="card-icon">💰</div>
+          <div class="card-title">Interés compuesto (exponencial)</div>
+          <div class="card-sub">Crecimiento del saldo con tasa mensual. f(x) = P(1+r)ˣ</div>
+        </div>
+      </div>
+      <div class="activity-box" style="margin-top:14px;" id="sit-instructions">
+        <div class="activity-label">Instrucciones de la actividad integradora</div>
+        <div class="activity-text" id="sit-text">Haz clic en una situación para ver las instrucciones específicas.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: ACTIVIDAD 2 — EMPAREJAR -->
+  <div class="slide" id="s8">
+    <div class="slide-body">
+      <div class="slide-label">Actividad 2 · Arrastrar y emparejar</div>
+      <div class="slide-h2" style="margin-bottom:6px;">¿Qué función describe cada situación?</div>
+      <div class="body-text" style="margin-bottom:14px;">Haz clic en cada situación y luego en el tipo de función que la describe.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Situaciones</div>
+          <div id="match-sits" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Tipos de función</div>
+          <div id="match-fns" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+      <div id="match-result" style="margin-top:12px;font-size:13px;display:none;padding:10px 14px;border-radius:var(--border-radius-md);"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: CONCLUSIÓN -->
+  <div class="slide" id="s9">
+    <div class="slide-body">
+      <div class="slide-label">Conclusión</div>
+      <div class="slide-h" style="font-size:24px;margin-bottom:14px;">Cierre del módulo</div>
+      <div class="conclusion-banner">
+        "A lo largo de este módulo recorrimos el concepto de función, exploramos sus tipos más comunes y los pusimos en práctica con Desmos y GeoGebra. Lo más valioso no es memorizar definiciones, sino haber podido ver las funciones en acción: cómo una pequeña variación en un parámetro cambia por completo el comportamiento de una gráfica, y cómo ese comportamiento describe algo que ocurre en el mundo real."
+      </div>
+      <div class="body-text" style="margin-bottom:16px;">Esa capacidad de <strong>modelar y visualizar</strong> es exactamente lo que queremos desarrollar durante todo el curso. En el siguiente bloque avanzaremos hacia la <strong>Geometría Analítica</strong>, donde estas mismas herramientas nos acompañarán. ¡Hasta la próxima lección!</div>
+      <div class="card-grid">
+        <div class="card" style="cursor:default;">
+          <div class="card-title">Lo que aprendiste</div>
+          <div class="card-sub">Qué es una función, sus tipos, cómo graficarlas con Desmos y cómo interpretarlas en contexto real</div>
+        </div>
+        <div class="card" style="cursor:default;">
+          <div class="card-title">Tu próxima tarea</div>
+          <div class="card-sub">Entregar la actividad integradora en Google Classroom: enlace de gráfica + párrafo de interpretación</div>
+        </div>
+        <div class="card" style="cursor:default;">
+          <div class="card-title">Herramientas usadas</div>
+          <div class="card-sub">Desmos (graficación) · GeoGebra (exploración) · Google Classroom (gestión)</div>
+        </div>
+        <div class="card" style="cursor:default;">
+          <div class="card-title">Siguiente bloque</div>
+          <div class="card-sub">Geometría Analítica: recta, circunferencia y cónicas con GeoGebra</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: REFERENCIAS -->
+  <div class="slide" id="s10">
+    <div class="slide-body">
+      <div class="slide-label">Referencias</div>
+      <div class="slide-h" style="font-size:22px;margin-bottom:16px;">Bibliografía y fuentes</div>
+      <div class="ref-item">Alvarado, J. J. A. (2021). <em>Propuesta de un taller B-Learning sobre competencias digitales, para docentes de la ESEO del IPN</em> [Tesis de Maestría]. Universidad Autónoma de Querétaro. <a href="https://ri-ng.uaq.mx/bitstream/123456789/2886/1/RI005931.pdf" target="_blank">ri-ng.uaq.mx</a></div>
+      <div class="ref-item">Aragón, Y. L. (2017). Propuesta de aplicación del modelo instruccional ADDIE para el desarrollo de la habilidad diseñar base de datos en la asignatura Sistemas de Bases de Datos I. <em>EDUQA 2017</em>. Universidad de las Ciencias Informáticas, Cuba.</div>
+      <div class="ref-item">Desmos Studio PBC. (s. f.). <em>Desmos | Acerca de nosotros</em>. <a href="https://www.desmos.com/about?lang=es" target="_blank">desmos.com</a></div>
+      <div class="ref-item">GeoGebra GmbH. (s. f.). <em>Acerca de GeoGebra</em>. <a href="https://www.geogebra.org/about?lang=es" target="_blank">geogebra.org</a></div>
+      <div class="ref-item">Stewart, J. (2012). <em>Cálculo de una variable: Trascendentes tempranas</em> (7.ª ed.). Cengage Learning.</div>
+      <div style="margin-top:20px;padding:14px 16px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;">Sobre este OVA</div>
+        <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;">Diseñado con base en el modelo instruccional ADDIE (Análisis y Diseño) · González Palafox Pablo Antonio · Diseño Instruccional v1 · UVEG · 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="slide-footer">
+    <button class="nav-btn" id="btn-prev" onclick="navigate(-1)" disabled>← Anterior</button>
+    <div class="dot-nav" id="dots2"></div>
+    <button class="nav-btn primary" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 10;
+let cur = 1;
+
+const sitTexts = {
+  lineal: "Escribe f(x) = mx + b con valores reales (ej. m=10, b=50 para $50 fijo + $10/pantalla). Identifica dominio (n° de pantallas) y rango (costo total). Grafícala en Desmos y responde: ¿qué representa la pendiente en este contexto?",
+  cuad: "Escribe f(x) = –4.9x² + 15x + 1 (velocidad inicial 15 m/s, altura inicial 1 m). Identifica el vértice (máxima altura) y los ceros (cuándo toca el suelo). Grafícala en Desmos o GeoGebra.",
+  exp: "Escribe f(x) = 1000·(1.05)ˣ (P=1000, r=5% mensual). Observa cómo crece el saldo. ¿Cuándo se duplica? Grafícala y modifica la tasa con un deslizador para comparar escenarios."
+};
+
+function goTo(n) {
+  document.getElementById('s'+cur).classList.remove('active');
+  cur = Math.max(1, Math.min(TOTAL, n));
+  document.getElementById('s'+cur).classList.add('active');
+  updateNav();
+  if(cur === 5) { setTimeout(drawAllGraphs, 100); }
+  if(cur === 4) { setTimeout(drawDomainRangeVis, 100); }
+  if(cur === 6) { setTimeout(updateDemo, 100); }
+  if(cur === 8) { setTimeout(initMatch, 100); }
+}
+
+function navigate(dir) { goTo(cur + dir); }
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = cur === 1;
+  document.getElementById('btn-next').disabled = cur === TOTAL;
+  document.getElementById('btn-next').textContent = cur === TOTAL ? '✓ Finalizar' : 'Siguiente →';
+  document.getElementById('counter').textContent = cur + ' / ' + TOTAL;
+  document.getElementById('progress').style.width = (cur/TOTAL*100) + '%';
+  ['dots','dots2'].forEach(id => {
+    const c = document.getElementById(id);
+    c.innerHTML = '';
+    for(let i=1;i<=TOTAL;i++){
+      const d = document.createElement('button');
+      d.className = 'dot' + (i===cur?' on':'');
+      d.setAttribute('aria-label','Ir a diapositiva '+i);
+      d.onclick = (()=>{const n=i;return()=>goTo(n);})();
+      c.appendChild(d);
+    }
+  });
+}
+
+function answer(btn, qid, correct, fbid) {
+  const opts = document.querySelectorAll('#'+qid+' .quiz-opt');
+  opts.forEach(o => { o.disabled = true; o.style.cursor='default'; });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  const fb = document.getElementById(fbid);
+  fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'no');
+  fb.textContent = correct
+    ? '✓ ¡Correcto! El dominio es el conjunto de todos los valores de entrada (x) para los que la función está definida.'
+    : '✗ No exactamente. El conjunto de valores que produce la función se llama rango. El dominio son los valores de entrada.';
+}
+
+function switchFn(type, btn) {
+  document.querySelectorAll('.fn-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.fn-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('fn-'+type).classList.add('active');
+  setTimeout(() => drawGraph(type), 50);
+}
+
+function selectSit(card, type) {
+  document.querySelectorAll('#situation-cards .card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('sit-text').textContent = sitTexts[type];
+}
+
+function getCtxColors() {
+  const s = getComputedStyle(document.documentElement);
+  return {
+    grid: 'rgba(128,128,128,0.15)',
+    axis: 'rgba(128,128,128,0.5)',
+    line: '#185FA5',
+    text: 'rgba(128,128,128,0.7)'
+  };
+}
+
+function drawAxis(ctx, w, h, xc, yc, scaleX, scaleY) {
+  const c = getCtxColors();
+  ctx.strokeStyle = c.grid; ctx.lineWidth = 0.5;
+  for(let i=-10;i<=10;i++){
+    const x = xc + i*scaleX;
+    if(x>=0&&x<=w){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke(); }
+    const y = yc + i*scaleY;
+    if(y>=0&&y<=h){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke(); }
+  }
+  ctx.strokeStyle = c.axis; ctx.lineWidth = 1;
+  ctx.beginPath();ctx.moveTo(0,yc);ctx.lineTo(w,yc);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(xc,0);ctx.lineTo(xc,h);ctx.stroke();
+}
+
+function drawCurve(ctx, fn, w, h, xc, yc, scaleX, scaleY, color, xFrom, xTo) {
+  ctx.strokeStyle = color||'#185FA5'; ctx.lineWidth = 2; ctx.beginPath();
+  let started = false;
+  for(let px=0;px<=w;px++){
+    const x = (px - xc) / scaleX;
+    if(x < xFrom || x > xTo) continue;
+    const y = fn(x);
+    const py = yc - y * scaleY;
+    if(!isFinite(py)||Math.abs(py)>2000){started=false;continue;}
+    if(!started){ctx.moveTo(px,py);started=true;}else{ctx.lineTo(px,py);}
+  }
+  ctx.stroke();
+}
+
+function drawGraph(type) {
+  const ids = {lineal:'g-lineal',cuad:'g-cuad',exp:'g-exp',log:'g-log'};
+  const id = ids[type];
+  if(!id) return;
+  const cv = document.getElementById(id);
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const w=180,h=180,xc=90,yc=90,sx=20,sy=20;
+  ctx.clearRect(0,0,w,h);
+  drawAxis(ctx,w,h,xc,yc,sx,sy);
+  const fns = {
+    lineal: x=>x,
+    cuad: x=>x*x*0.3-2,
+    exp: x=>Math.pow(1.5,x)-4,
+    log: x=>x>0.05?Math.log(x)*2:null
+  };
+  const colors = {lineal:'#185FA5',cuad:'#0F6E56',exp:'#BA7517',log:'#993C1D'};
+  drawCurve(ctx,fns[type],w,h,xc,yc,sx,sy,colors[type],-5,5);
+}
+
+function drawAllGraphs() {
+  ['lineal','cuad','exp','log'].forEach(t => drawGraph(t));
+}
+
+function drawDomainRangeVis() {
+  const cv = document.getElementById('cvFunc');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const w=240,h=260;
+  ctx.clearRect(0,0,w,h);
+  const isDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const txtColor = isDark ? '#B4B2A9' : '#5F5E5A';
+  const circFill = isDark ? '#1a2a3a' : '#E6F1FB';
+  const circStroke = '#185FA5';
+
+  ctx.fillStyle = txtColor; ctx.font = '12px DM Sans,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('Dominio (x)', 70, 22);
+  ctx.fillText('Rango f(x)', 170, 22);
+
+  const dom = [[-1,'x₁'],[1,'x₂'],[3,'x₃']];
+  const ran = [[0,'y₁'],[2,'y₂'],[4,'y₃']];
+  const mapping = [0,1,2];
+  dom.forEach(([i,lbl], idx) => {
+    const y = 60+idx*60;
+    ctx.beginPath(); ctx.arc(70,y,18,0,2*Math.PI);
+    ctx.fillStyle=circFill; ctx.fill();
+    ctx.strokeStyle=circStroke; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle=circStroke; ctx.font='13px DM Serif Display,serif'; ctx.textAlign='center';
+    ctx.fillText(lbl,70,y+5);
+  });
+  ran.forEach(([i,lbl], idx) => {
+    const y = 60+idx*60;
+    ctx.beginPath(); ctx.arc(170,y,18,0,2*Math.PI);
+    ctx.fillStyle=circFill; ctx.fill();
+    ctx.strokeStyle='#0F6E56'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#0F6E56'; ctx.font='13px DM Serif Display,serif'; ctx.textAlign='center';
+    ctx.fillText(lbl,170,y+5);
+  });
+  mapping.forEach((ri, di) => {
+    const y1 = 60+di*60, y2 = 60+ri*60;
+    ctx.beginPath(); ctx.moveTo(90,y1); ctx.lineTo(150,y2);
+    ctx.strokeStyle='rgba(100,100,200,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+    const mx=(90+150)/2, my=(y1+y2)/2;
+    ctx.fillStyle='rgba(100,100,200,0.8)'; ctx.font='10px sans-serif';
+    ctx.textAlign='center'; ctx.fillText('→',mx,my);
+  });
+  ctx.fillStyle=txtColor; ctx.font='11px DM Sans,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('f : Dominio → Rango',120,245);
+}
+
+function updateDemo() {
+  const m = parseFloat(document.getElementById('m-slider').value);
+  const b = parseFloat(document.getElementById('b-slider').value);
+  document.getElementById('m-val').textContent = m;
+  document.getElementById('b-val').textContent = b;
+  document.getElementById('fn-label').textContent = 'f(x) = '+m+'·x + '+b;
+  const cv = document.getElementById('demo-canvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const w=260,h=180,xc=130,yc=90,sx=25,sy=25;
+  ctx.clearRect(0,0,w,h);
+  drawAxis(ctx,w,h,xc,yc,sx,sy);
+  drawCurve(ctx,x=>m*x+b,w,h,xc,yc,sx,sy,'#185FA5',-6,6);
+}
+
+const matchData = [
+  { sit: 'Temperatura de un enfermo por horas', fn: 'Lineal', correct: false },
+  { sit: 'Trayectoria de una pelota al lanzarla', fn: 'Cuadrática', correct: false },
+  { sit: 'Propagación de un rumor en red', fn: 'Exponencial', correct: false },
+  { sit: 'Intensidad de un sismo (escala Richter)', fn: 'Logarítmica', correct: false },
+];
+const matchAnswers = ['Lineal','Cuadrática','Exponencial','Logarítmica'];
+let selectedSit = null;
+
+function initMatch() {
+  const sc = document.getElementById('match-sits');
+  const fc = document.getElementById('match-fns');
+  if(!sc||sc.children.length>0) return;
+  matchData.forEach((d,i) => {
+    const el = document.createElement('div');
+    el.className='card'; el.style.cssText='padding:8px 12px;font-size:12px;cursor:pointer;';
+    el.textContent=d.sit; el.dataset.idx=i;
+    el.onclick=function(){
+      document.querySelectorAll('#match-sits .card').forEach(c=>c.classList.remove('selected'));
+      this.classList.add('selected'); selectedSit=parseInt(this.dataset.idx);
+    };
+    sc.appendChild(el);
+  });
+  matchAnswers.forEach((fn,i) => {
+    const el = document.createElement('div');
+    el.className='card'; el.style.cssText='padding:8px 12px;font-size:12px;cursor:pointer;background:var(--color-background-secondary);';
+    el.textContent=fn; el.dataset.fn=fn;
+    el.onclick=function(){
+      if(selectedSit===null) return;
+      const correct = matchData[selectedSit].fn===fn;
+      matchData[selectedSit].correct=correct;
+      const sitEl = document.querySelector('#match-sits .card[data-idx="'+selectedSit+'"]');
+      sitEl.style.borderColor=correct?'var(--teal200)':'#F09595';
+      sitEl.style.background=correct?'var(--teal50)':'#FCEBEB';
+      sitEl.style.color=correct?'var(--teal600)':'#A32D2D';
+      sitEl.classList.remove('selected'); selectedSit=null;
+      const done = matchData.filter(d=>d.correct).length;
+      const res = document.getElementById('match-result');
+      res.style.display='block';
+      if(done===4){ res.style.background='var(--teal50)';res.style.color='var(--teal600)';res.textContent='✓ ¡Excelente! Emparejaste todas correctamente.'; }
+      else{ res.style.background='var(--color-background-secondary)';res.style.color='var(--color-text-secondary)';res.textContent=done+' de 4 correctas hasta ahora. Selecciona otra situación y continúa.'; }
+    };
+    fc.appendChild(el);
+  });
+}
+
+updateNav();
+setTimeout(drawDomainRangeVis, 200);
+</script>
